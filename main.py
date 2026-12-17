@@ -32,7 +32,7 @@ def validate(text: str) -> str:
 def emit(text: str) -> pathlib.Path:
     """Write text plus a trailing newline, atomically."""
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    staging = OUTPUT_DIR / ".entry-staging.txt"
+    staging = OUTPUT_DIR / ".entry-staging.tmp"
     staging.write_text(text + "\n", encoding="utf-8")
     os.replace(staging, OUTPUT_FILE)
     return OUTPUT_FILE
