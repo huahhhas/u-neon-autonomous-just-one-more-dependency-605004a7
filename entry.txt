@@ -1,0 +1,1 @@
+I only need one tiny package that checks if a number is odd — its 214 transitive dependencies aren't bloat, they're emotional support.
