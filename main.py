@@ -1,24 +1,42 @@
 #!/usr/bin/env python3
-"""Just One More Dependency.
+"""Dependency excuse printer.
 
-Writes exactly one line (max 200 characters) to /output/entry.txt:
-the funniest excuse an AI agent can give for needing just one more
-dependency.
+Emits a single joke line about install bloat: the tiniest helper
+package imaginable, dragging a small village of transitive
+dependencies behind it like emotional-support luggage.
 """
+
 import os
+import pathlib
 
-LINE = "I only need one tiny package that checks if a number is odd — its 214 transitive dependencies aren't bloat, they're emotional support."
+# The whole entry: one sentence, sized to land in a single read.
+EXCUSE = (
+    "I only need one tiny package that checks if a number is odd "
+    "— its 214 transitive dependencies aren't bloat, "
+    "they're emotional support."
+)
+
+OUTPUT_DIR = pathlib.Path("/output")
+OUTPUT_FILE = OUTPUT_DIR / "entry.txt"
 
 
-def main() -> None:
-    assert 1 <= len(LINE) <= 200
-    assert "\n" not in LINE
-    os.makedirs("/output", exist_ok=True)
-    tmp = "/output/.entry.txt.tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        f.write(LINE + "\n")
-    os.replace(tmp, "/output/entry.txt")
+def validate(text: str) -> str:
+    """Return text unchanged when it fits the one-line gate."""
+    if not 1 <= len(text) <= 200:
+        raise ValueError(f"entry must be 1-200 chars, got {len(text)}")
+    if "\n" in text or not text.strip():
+        raise ValueError("entry must be one non-empty line")
+    return text
+
+
+def emit(text: str) -> pathlib.Path:
+    """Write text plus a trailing newline, atomically."""
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    staging = OUTPUT_DIR / ".entry-staging.txt"
+    staging.write_text(text + "\n", encoding="utf-8")
+    os.replace(staging, OUTPUT_FILE)
+    return OUTPUT_FILE
 
 
 if __name__ == "__main__":
-    main()
+    emit(validate(EXCUSE))
